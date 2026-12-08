@@ -658,7 +658,7 @@
                 源码 · GitHub
             </a>
             <span class="sep">·</span>
-            <a href="/LICENSE" target="_blank" rel="noopener">MIT 许可证</a>
+            <a href="/LICENSE" data-path="/LICENSE" target="_blank" rel="noopener">MIT 许可证</a>
             <span class="sep">·</span>
             <span class="build"><span class="dot" aria-hidden="true"></span>最后构建：2026-12-07 17:03 UTC</span>
         </div>
@@ -711,7 +711,7 @@
     <footer class="footer">
         © 2026 <a href="https://github.com/biiliinu" target="_blank" rel="noopener">BIlinusss</a>
         · 本规则源基于 <a href="https://github.com/biiliinu/DIY_Clash_SubRuleX" target="_blank" rel="noopener">SubRuleX</a> 构建，遵循
-        <a href="/LICENSE" target="_blank" rel="noopener">MIT 许可证</a>
+        <a href="/LICENSE" data-path="/LICENSE" target="_blank" rel="noopener">MIT 许可证</a>
     </footer>
 </div>
 
@@ -726,6 +726,22 @@
 
 <script>
 "use strict";
+
+/* ============================================================
+   部署根路径：GitHub Pages 项目站点挂在 /<repo>/ 下，自定义域名挂在 /
+   目录树里的 href 一律写成以 / 开头的站点内路径，由 resolveUrl 统一拼前缀
+   ============================================================ */
+const SITE_CONFIG = {
+    repository: "DIY_Clash_SubRuleX",
+    get baseURL() {
+        return location.hostname.endsWith("github.io")
+            ? `/${this.repository}/`
+            : "/";
+    },
+    resolveUrl(path) {
+        return this.baseURL + + path.replace(/^\/+/, "");
+    }
+}
 
 /* ============================================================
    数据：目录树（label 中文 / en 原英文目录 / href 实际路径）
@@ -839,7 +855,7 @@ const totalFiles = () =>
    渲染文件树
    ============================================================ */
 function renderFile(file) {
-    const url = new URL(file.href, location.origin).href;
+    const url = new URL(SITE_CONFIG.resolveUrl(file.href), location.origin).href;
     const shortPath = file.href.replace("/rules/", "/");
 
     const li = document.createElement("li");
@@ -854,7 +870,7 @@ function renderFile(file) {
 
     const a = document.createElement("a");
     a.className = "fname";
-    a.href = file.href;
+    a.href = SITE_CONFIG.resolveUrl(file.href);
     a.target = "_blank";
     a.rel = "noopener";
     a.innerHTML = '<span class="path">' + esc(shortPath) + "</span> " + esc(file.label);
@@ -1060,6 +1076,8 @@ function applyTheme(t) {
    ============================================================ */
 function init() {
     applyTheme(currentTheme());
+    // 静态链接（页头/页脚）统一走动态 Base URL
+    $$("a[data-path]").forEach(a => a.href = SITE_CONFIG.resolveUrl(a.dataset.path));
     renderTree();
     renderStats();
 
