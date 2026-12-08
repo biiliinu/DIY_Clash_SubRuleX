@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>DIY_Clash_SubRuleX 规则源 | biiliinu (@BIlinusss)</title>
+
+    <meta name="description" content="BIlinusss 自用的 Clash 分流规则服务" />
+    <meta name="keywords" content="Clash, Surge, SubRuleX, 分流规则, 规则源, 订阅" />
+    <meta property="og:title" content="DIY_Clash_SubRuleX 规则源 | biiliinu" />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://cdn.skk.moe/favicon/android-chrome-192x192.png" />
+    <meta property="og:description" content="BIlinusss 自用的 Clash 分流规则服务" />
+    <meta name="twitter:card" content="summary" />
+
+    <link rel="icon" type="image/ico" href="https://cdn.skk.moe/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="https://cdn.skk.moe/favicon/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="https://cdn.skk.moe/favicon/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="https://cdn.skk.moe/favicon/favicon-16x16.png" />
+
+    <style>
+        /* ============================================================
+           1. 设计变量
+           ============================================================ */
+        :root {
+            /* 字体与排版 */
+            --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans",
+                "PingFang SC", "Microsoft YaHei", sans-serif;
+            --font-mono: "Menlo", "Consolas", "Roboto Mono", "JetBrains Mono",
+                ui-monospace, monospace;
+
+            /* 几何 */
+            --radius-card: 20px;
+            --radius-sm: 10px;
+            --radius-pill: 999px;
+            --line-height: 1.6;
+
+            /* 间距 */
+            --space-1: 0.25rem;
+            --space-2: 0.5rem;
+            --space-3: 0.75rem;
+            --space-4: 1rem;
+            --space-5: 1.5rem;
+            --space-6: 2rem;
+
+            /* 阴影 */
+            --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04),
+                            0 12px 40px -12px rgba(15, 23, 42, 0.12);
+            --shadow-float: 0 6px 18px -6px rgba(15, 23, 42, 0.18);
+
+            /* 动效 */
+            --ease: cubic-bezier(0.16, 1, 0.3, 1);
+            --speed: 0.2s;
+        }
+
+        /* —— 浅色主题 —— */
+        :root,
+        :root[data-theme="light"] {
+            --bg-1: #eef2f7;
+            --bg-2: #f7f9fc;
+            --surface: #ffffff;
+            --surface-2: #f4f7fb;
+            --surface-hover: #eef4fb;
+            --border: #e5eaf1;
+            --border-strong: #d3dce7;
+
+            --text: #1e293b;
+            --text-strong: #0f172a;
+            --text-muted: #64748b;
+            --text-faint: #94a3b8;
+
+            --accent: #0d9488;
+            --accent-hover: #0f766e;
+            --accent-soft: rgba(13, 148, 136, 0.10);
+            --accent-contrast: #ffffff;
+
+            --badge-bg: #eef2f7;
+            --badge-text: #475569;
+
+            --ring: 0 0 0 3px rgba(13, 148, 136, 0.25);
+            color-scheme: light;
+        }
+
+        /* —— 深色主题 —— */
+        :root[data-theme="dark"] {
+            --bg-1: #0b1220;
+            --bg-2: #0f1828;
+            --surface: #131c2e;
+            --surface-2: #182338;
+            --surface-hover: #1c2942;
+            --border: #243349;
+            --border-strong: #33465f;
+
+            --text: #cdd7e4;
+            --text-strong: #f1f5f9;
+            --text-muted: #8296ac;
+            --text-faint: #5f7089;
+
+            --accent: #2dd4bf;
+            --accent-hover: #5eead4;
+            --accent-soft: rgba(45, 212, 191, 0.14);
+            --accent-contrast: #04211d;
+
+            --badge-bg: #1e2a40;
+            --badge-text: #a9bccf;
+
+            --ring: 0 0 0 3px rgba(45, 212, 191, 0.30);
+            color-scheme: dark;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme]) {
+                --bg-1: #0b1220; --bg-2: #0f1828;
+                --surface: #131c2e; --surface-2: #182338; --surface-hover: #1c2942;
+                --border: #243349; --border-strong: #33465f;
+                --text: #cdd7e4; --text-strong: #f1f5f9; --text-muted: #8296ac;
+                --text-faint: #5f7089;
+                --accent: #2dd4bf; --accent-hover: #5eead4;
+                --accent-soft: rgba(45, 212, 191, 0.14); --accent-contrast: #04211d;
+                --badge-bg: #1e2a40; --badge-text: #a9bccf;
+                --ring: 0 0 0 3px rgba(45, 212, 191, 0.30);
+                color-scheme: dark;
+            }
+        }
+
+        /* ============================================================
+           2. 基础
+           ============================================================ */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            font-family: var(--font-sans);
+            font-size: 16px;
+            line-height: var(--line-height);
+            color: var(--text);
+            background:
+                radial-gradient(1100px 460px at 12% -10%, var(--accent-soft), transparent 60%),
+                radial-gradient(900px 460px at 100% 0%, var(--accent-soft), transparent 55%),
+                linear-gradient(180deg, var(--bg-1), var(--bg-2) 620px);
+            background-attachment: fixed;
+            min-height: 100dvh;
+            -webkit-font-smoothing: antialiased;
+            text-rendering: optimizeLegibility;
+        }
+
+        a { color: inherit; text-decoration: none; }
+
+        :focus-visible {
+            outline: none;
+            box-shadow: var(--ring);
+            border-radius: 8px;
+        }
+
+        /* ============================================================
+           3. 布局容器
+           ============================================================ */
+        .page {
+            width: min(100% - 2rem, 900px);
+            margin-inline: auto;
+            padding: clamp(1rem, 4vw, 2.5rem) 0 4rem;
+        }
+
+        /* ============================================================
+           4. 页头
+           ============================================================ */
+        .header {
+            display: grid;
+            gap: var(--space-4);
+            margin-bottom: var(--space-6);
+        }
+
+        .header-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: var(--space-4);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: var(--space-4);
+        }
+
+        .brand-mark {
+            flex: 0 0 auto;
+            width: 52px;
+            height: 52px;
+            display: grid;
+            place-items: center;
+            border-radius: 14px;
+            color: var(--accent-contrast);
+            background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+            box-shadow: var(--shadow-float);
+        }
+        .brand-mark svg { width: 26px; height: 26px; }
+
+        .brand h1 {
+            margin: 0;
+            font-size: clamp(1.35rem, 3.6vw, 1.85rem);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--text-strong);
+            line-height: 1.25;
+        }
+        .brand .sub {
+            margin-top: 2px;
+            font-size: 0.92rem;
+            color: var(--text-muted);
+        }
+        .brand .sub b { color: var(--text); font-weight: 600; }
+
+        /* 主题切换（纯图标，图标居中） */
+        .theme-toggle {
+            flex: 0 0 auto;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            color: var(--text-muted);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: color var(--speed) var(--ease),
+                        border-color var(--speed) var(--ease),
+                        transform var(--speed) var(--ease);
+        }
+        .theme-toggle:hover { color: var(--text-strong); border-color: var(--border-strong); }
+        .theme-toggle:active { transform: scale(0.96); }
+        .theme-toggle svg { width: 18px; height: 18px; }
+
+        /* 元信息行 */
+        .meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-2) var(--space-2);
+            align-items: center;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+        }
+        .meta .sep { color: var(--text-faint); }
+        .meta a {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            color: var(--accent);
+            font-weight: 600;
+            transition: color var(--speed) var(--ease);
+        }
+        .meta a:hover { color: var(--accent-hover); }
+        .meta a svg { width: 15px; height: 15px; }
+
+        .meta .build {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--text-muted);
+        }
+        .meta .build .dot {
+            width: 7px; height: 7px; border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+
+        /* ============================================================
+           5. 工具栏（搜索 + 折叠/展开）
+           ============================================================ */
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-3);
+            align-items: center;
+            margin-bottom: var(--space-5);
+        }
+
+        .search {
+            position: relative;
+            flex: 1 1 240px;
+            min-width: 200px;
+        }
+        .search svg {
+            position: absolute;
+            left: 0.85rem; top: 50%;
+            transform: translateY(-50%);
+            width: 18px; height: 18px;
+            color: var(--text-faint);
+            pointer-events: none;
+        }
+        .search input {
+            width: 100%;
+            padding: 0.7rem 2.75rem 0.7rem 2.6rem;
+            font: inherit;
+            font-size: 0.95rem;
+            color: var(--text-strong);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.03);
+            transition: border-color var(--speed) var(--ease),
+                        box-shadow var(--speed) var(--ease);
+        }
+        .search input::placeholder { color: var(--text-faint); }
+        .search input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: var(--ring);
+        }
+        .search .clear {
+            position: absolute;
+            right: 0.5rem; top: 50%;
+            transform: translateY(-50%);
+            display: none;
+            width: 26px; height: 26px;
+            place-items: center;
+            font: inherit;
+            font-size: 1rem;
+            color: var(--text-muted);
+            background: var(--surface-2);
+            border: 0; border-radius: 50%;
+            cursor: pointer;
+        }
+        .search.has-value .clear { display: grid; }
+        .search .clear:hover { color: var(--text-strong); background: var(--surface-hover); }
+
+        /* 屏蔽 type=search 原生的 ✕ 取消按钮，只保留自定义 .clear，避免与原生按钮重复 */
+        .search input::-webkit-search-cancel-button,
+        .search input::-webkit-search-decoration {
+            -webkit-appearance: none;
+            appearance: none;
+            display: none;
+        }
+
+        .actions {
+            display: flex;
+            gap: var(--space-2);
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 0.6rem 0.85rem;
+            font: inherit;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: color var(--speed) var(--ease),
+                        background var(--speed) var(--ease),
+                        border-color var(--speed) var(--ease),
+                        transform var(--speed) var(--ease);
+        }
+        .btn:hover { color: var(--text-strong); background: var(--surface-hover); border-color: var(--border-strong); }
+        .btn:active { transform: scale(0.97); }
+        .btn svg { width: 15px; height: 15px; }
+
+        /* 统计条 */
+        .stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-2);
+            margin-bottom: var(--space-4);
+        }
+        .stat {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.45rem 0.8rem;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--badge-text);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-pill);
+        }
+        .stat .num { color: var(--accent); font-variant-numeric: tabular-nums; }
+        .stat .dot { width: 8px; height: 8px; border-radius: 3px; }
+        .stat[data-cat="ai"] .dot { background: #6366f1; }
+        .stat[data-cat="dev"] .dot { background: #0ea5e9; }
+        .stat[data-cat="social"] .dot { background: #f59e0b; }
+        .stat[data-cat="media"] .dot { background: #ef4444; }
+        .stat[data-cat="all"] .dot { background: var(--accent); }
+
+        /* ============================================================
+           6. 文件树
+           ============================================================ */
+        .tree {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow-card);
+            overflow: hidden;
+        }
+
+        .tree ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* 文件夹节点 */
+        .node details > summary {
+            list-style: none;          /* 去掉原生三角 */
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            padding: 0.7rem 0.9rem;
+            font-weight: 600;
+            color: var(--text-strong);
+            user-select: none;
+            transition: background var(--speed) var(--ease);
+        }
+        .node details > summary::-webkit-details-marker { display: none; }
+        .node details > summary:hover { background: var(--surface-hover); }
+
+        .node .chev {
+            flex: 0 0 auto;
+            display: grid;
+            place-items: center;
+            width: 16px; height: 16px;
+            color: var(--text-faint);
+            transition: transform var(--speed) var(--ease);
+        }
+        .node .chev svg { width: 100%; height: 100%; }
+        /* 仅当“自身” details 展开时才旋转/高亮，避免父级展开时级联污染嵌套箭头 */
+        .node details[open] > summary .chev { transform: rotate(90deg); color: var(--accent); }
+
+        .node .ficon {
+            flex: 0 0 auto;
+            display: grid;
+            place-items: center;
+            width: 22px; height: 22px;
+            color: var(--accent);
+            background: var(--accent-soft);
+            border-radius: 6px;
+        }
+        .node .ficon svg { width: 60%; height: 60%; }
+
+        .node .lbl {
+            flex: 1 1 auto;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .node .lbl .en {
+            color: var(--text-faint);
+            font-weight: 400;
+            font-family: var(--font-mono);
+            font-size: 0.85em;
+            margin-left: 0.35em;
+        }
+
+        .count {
+            flex: 0 0 auto;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--badge-text);
+            background: var(--badge-bg);
+            border-radius: var(--radius-pill);
+            padding: 0.1rem 0.5rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* 嵌套缩进 */
+        .node > details > ul {
+            margin-left: 1.15rem;
+            border-left: 1px solid var(--border);
+            padding-left: 0.4rem;
+            overflow: hidden;
+        }
+
+        /* 文件行 */
+        .file {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            padding: 0.55rem 0.9rem;
+            border-radius: 8px;
+            margin: 0.1rem 0.35rem;
+            transition: background var(--speed) var(--ease);
+        }
+        .file:hover { background: var(--surface-hover); }
+
+        .file .spicon {
+            flex: 0 0 auto;
+            display: grid;
+            place-items: center;
+            width: 20px; height: 20px;
+            color: var(--text-faint);
+        }
+        .file .spicon svg { width: 100%; height: 100%; }
+        .file .fname {
+            flex: 1 1 auto;
+            min-width: 0;
+            font-family: var(--font-mono);
+            font-size: 0.92rem;
+            color: var(--text);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            transition: color var(--speed) var(--ease);
+        }
+        .file:hover .fname { color: var(--text-strong); }
+        .file .fname .path {
+            color: var(--text-faint);
+            font-size: 0.82em;
+        }
+
+        /* 复制按钮 */
+        .copy {
+            flex: 0 0 auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 0.32rem 0.55rem;
+            font: inherit;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: opacity var(--speed) var(--ease),
+                        color var(--speed) var(--ease),
+                        background var(--speed) var(--ease),
+                        border-color var(--speed) var(--ease);
+        }
+        .copy svg { width: 14px; height: 14px; }
+        /* 触屏 / 无 hover 设备常显；桌面端默认隐藏、行悬停时淡入 */
+        @media (hover: hover) {
+            .copy { opacity: 0; }
+            .file:hover .copy,
+            .copy:focus-visible,
+            .copy.done { opacity: 1; }
+        }
+        .copy:hover { color: var(--text-strong); background: var(--surface-2); }
+        .copy.done {
+            color: var(--accent);
+            border-color: var(--accent);
+            background: var(--accent-soft);
+        }
+
+        /* 搜索结果标记 */
+        mark {
+            background: var(--accent-soft);
+            color: var(--accent-hover);
+            border-radius: 3px;
+            padding: 0 0.1em;
+        }
+
+        /* 空状态 */
+        .empty {
+            display: none;
+            padding: 3rem 1rem;
+            text-align: center;
+            color: var(--text-muted);
+        }
+        .empty svg { width: 42px; height: 42px; color: var(--text-faint); margin-bottom: 0.5rem; }
+        .empty p { margin: 0.25rem 0; font-size: 0.95rem; }
+        .tree.is-empty .empty { display: block; }
+        .tree.is-empty .tree-list { display: none; }
+
+        /* 被隐藏 / 匹配高亮 */
+        .is-hidden { display: none !important; }
+
+        /* ============================================================
+           7. 页脚 & Toast
+           ============================================================ */
+        .footer {
+            margin-top: var(--space-6);
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        .footer a { color: var(--accent); font-weight: 600; }
+        .footer a:hover { color: var(--accent-hover); }
+
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 28px;
+            transform: translate(-50%, 20px);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.7rem 1.1rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--accent-contrast);
+            background: var(--accent);
+            border-radius: var(--radius-pill);
+            box-shadow: var(--shadow-float);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s var(--ease), transform 0.25s var(--ease);
+            z-index: 50;
+        }
+        .toast.show { opacity: 1; transform: translate(-50%, 0); }
+        .toast svg { width: 16px; height: 16px; }
+
+        /* ============================================================
+           8. 响应式 & 动效偏好
+           ============================================================ */
+        @media (max-width: 560px) {
+            .node details > summary,
+            .file { padding-left: 0.6rem; padding-right: 0.6rem; }
+            .copy .copy-text { display: none; }
+            .stat { font-size: 0.78rem; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                transition-duration: 0.001ms !important;
+                animation-duration: 0.001ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+
+    <!-- ============ 页头 ============ -->
+    <header class="header">
+        <div class="header-top">
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 7l8-4 8 4v10l-8 4-8-4z" />
+                        <path d="M4 7l8 4 8-4" /><path d="M12 11v9" />
+                    </svg>
+                </span>
+                <div>
+                    <h1>DIY_Clash_SubRuleX 规则源</h1>
+                    <p class="sub">由 <b>BIlinusss</b> 维护的 Clash / Surge 分流规则服务</p>
+                </div>
+            </div>
+
+            <button class="theme-toggle" id="themeToggle" type="button" aria-label="切换主题">
+                <span id="themeIcon" aria-hidden="true"></span>
+            </button>
+        </div>
+
+        <div class="meta">
+            <a href="https://github.com/biiliinu/DIY_Clash_SubRuleX/" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.87v2.76c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>
+                源码 · GitHub
+            </a>
+            <span class="sep">·</span>
+            <a href="/LICENSE" target="_blank" rel="noopener">MIT 许可证</a>
+            <span class="sep">·</span>
+            <span class="build"><span class="dot" aria-hidden="true"></span>最后构建：2026-12-07 17:03 UTC</span>
+        </div>
+    </header>
+
+    <!-- ============ 工具栏 ============ -->
+    <div class="toolbar">
+        <div class="search" id="searchBox">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" />
+            </svg>
+            <input id="search" type="search" placeholder="搜索规则，例如：github / youtube / ai…"
+                   autocomplete="off" aria-label="搜索规则文件" />
+            <button class="clear" id="clearSearch" type="button" aria-label="清除搜索">×</button>
+        </div>
+        <div class="actions">
+            <button class="btn" id="expandAll" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M7 12l5-5 5 5" /><path d="M7 20l5-5 5 5" />
+                </svg>全部展开
+            </button>
+            <button class="btn" id="collapseAll" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M7 4l5 5 5-5" /><path d="M7 12l5 5 5-5" />
+                </svg>全部折叠
+            </button>
+        </div>
+    </div>
+
+    <!-- ============ 统计 ============ -->
+    <div class="stats" id="stats" aria-label="规则统计"></div>
+
+    <!-- ============ 文件树 ============ -->
+    <main class="tree" id="tree">
+        <ul class="tree-list" id="treeList" role="tree" aria-label="规则文件目录"></ul>
+        <div class="empty" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" />
+            </svg>
+            <p id="emptyText">没有匹配的规则</p>
+            <p style="font-size:.82rem;color:var(--text-faint)">试试别的关键词，或清除搜索</p>
+        </div>
+    </main>
+
+    <!-- ============ 页脚 ============ -->
+    <footer class="footer">
+        © 2026 <a href="https://github.com/biiliinu" target="_blank" rel="noopener">BIlinusss</a>
+        · 本规则源基于 <a href="https://github.com/biiliinu/DIY_Clash_SubRuleX" target="_blank" rel="noopener">SubRuleX</a> 构建，遵循
+        <a href="/LICENSE" target="_blank" rel="noopener">MIT 许可证</a>
+    </footer>
+</div>
+
+<!-- ============ 复制提示 ============ -->
+<div class="toast" id="toast" role="status" aria-live="polite">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20 6 9 17l-5-5" />
+    </svg>
+    <span id="toastText">已复制完整 URL</span>
+</div>
+
+<script>
+"use strict";
+
+/* ============================================================
+   数据：目录树（label 中文 / en 原英文目录 / href 实际路径）
+   文件夹可带 open: true；文件直接给 label + href
+   ============================================================ */
+const TREE = [
+    { label: "配置", en: "config", children: [
+        { label: "clash_basic.yaml", href: "/config/clash_basic.yaml" }
+    ]},
+    { label: "覆盖", en: "overwrite", children: [
+        { label: "lazy_script.js", href: "/overwrite/lazy_script.js" },
+        { label: "lazy_yaml.yaml", href: "/overwrite/lazy_yaml.yaml" }
+    ]},
+    { label: "规则", en: "rules", open: true, children: [
+        { label: "AI 服务", en: "ai", open: true, children: [
+            { label: "ChatGPT.yaml", href: "/rules/ai/chatgpt/ChatGPT.yaml" },
+            { label: "Claude.yaml", href: "/rules/ai/claude/Claude.yaml" },
+            { label: "Copilot.yaml", href: "/rules/ai/copilot/Copilot.yaml" },
+            { label: "Gemini.yaml", href: "/rules/ai/gemini/Gemini.yaml" },
+            { label: "OpenAI.yaml", href: "/rules/ai/openai/OpenAI.yaml" }
+        ]},
+        { label: "云服务", en: "cloud", open: true, children: [
+            { label: "cdnjs.yaml", href: "/rules/cloud/cdnjs/cdnjs.yaml" },
+            { label: "Cloudflare.yaml", href: "/rules/cloud/cloudflare/Cloudflare.yaml" },
+            { label: "jsDelivr.yaml", href: "/rules/cloud/jsdelivr/jsDelivr.yaml" }
+        ]},
+        { label: "常用服务", en: "common", open: true, children: [
+            { label: "Apple.yaml", href: "/rules/common/apple/Apple.yaml" },
+            { label: "Google.yaml", href: "/rules/common/google/Google.yaml" },
+            { label: "Microsoft.yaml", href: "/rules/common/microsoft/Microsoft.yaml" }
+        ]},
+        { label: "开发工具", en: "developer", open: true, children: [
+            { label: "Docker.yaml", href: "/rules/developer/docker/Docker.yaml" },
+            { label: "GitHub.yaml", href: "/rules/developer/github/GitHub.yaml" },
+            { label: "GitLab.yaml", href: "/rules/developer/gitlab/GitLab.yaml" },
+            { label: "JetBrains.yaml", href: "/rules/developer/jetbrains/JetBrains.yaml" },
+            { label: "Netlify.yaml", href: "/rules/developer/netlify/Netlify.yaml" },
+            { label: "Node.js.yaml", href: "/rules/developer/nodejs/Node.js.yaml" },
+            { label: "npm.yaml", href: "/rules/developer/npm/npm.yaml" },
+            { label: "Vercel.yaml", href: "/rules/developer/vercel/Vercel.yaml" },
+            { label: "VSCode.yaml", href: "/rules/developer/vscode/VSCode.yaml" }
+        ]},
+        { label: "游戏平台", en: "gaming", open: true, children: [
+            { label: "Steam.yaml", href: "/rules/gaming/steam/Steam.yaml" }
+        ]},
+        { label: "社交通讯", en: "social", open: true, children: [
+            { label: "Discord.yaml", href: "/rules/social/discord/Discord.yaml" },
+            { label: "Facebook.yaml", href: "/rules/social/facebook/Facebook.yaml" },
+            { label: "Instagram.yaml", href: "/rules/social/instagram/Instagram.yaml" },
+            { label: "Reddit.yaml", href: "/rules/social/reddit/Reddit.yaml" },
+            { label: "Telegram.yaml", href: "/rules/social/telegram/Telegram.yaml" },
+            { label: "Twitter.yaml", href: "/rules/social/twitter/Twitter.yaml" },
+            { label: "WhatsApp.yaml", href: "/rules/social/whatsapp/WhatsApp.yaml" }
+        ]},
+        { label: "流媒体", en: "streaming", open: true, children: [
+            { label: "Netflix.yaml", href: "/rules/streaming/netflix/Netflix.yaml" },
+            { label: "Twitch.yaml", href: "/rules/streaming/twitch/Twitch.yaml" },
+            { label: "YouTube.yaml", href: "/rules/streaming/youtube/YouTube.yaml" }
+        ]}
+    ]},
+    { label: "模板", en: "templates", children: [
+        { label: "clash_rules.ini", href: "/templates/clash_rules.ini" }
+    ]}
+];
+
+/* 根目录散文件 */
+const ROOT_FILES = [
+    { label: "LICENSE", href: "/LICENSE" },
+    { label: "README.md", href: "/README.md" }
+];
+
+/* 统计分类（用于彩色小圆点） */
+const STATS = [
+    { cat: "all",    text: "规则文件", value: null },
+    { cat: "ai",     text: "AI",       value: 5 },
+    { cat: "dev",    text: "开发工具",  value: 9 },
+    { cat: "social", text: "社交通讯",  value: 7 },
+    { cat: "media",  text: "流媒体",    value: 3 }
+];
+
+/* ============================================================
+   图标
+   ============================================================ */
+const ICONS = {
+    folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+    file:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/></svg>',
+    copy:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>',
+    check:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
+    sun:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg>',
+    moon:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'
+};
+
+/* ============================================================
+   工具函数
+   ============================================================ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => s.replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+}[c]));
+
+/* 递归统计某节点下文件数 */
+function countFiles(node) {
+    if (node.href) return 1;
+    return (node.children || []).reduce((n, c) => n + countFiles(c), 0);
+}
+const totalFiles = () =>
+    [...TREE, ...ROOT_FILES].reduce((n, c) => n + countFiles(c), 0);
+
+/* ============================================================
+   渲染文件树
+   ============================================================ */
+function renderFile(file) {
+    const url = new URL(file.href, location.origin).href;
+    const shortPath = file.href.replace("/rules/", "/");
+
+    const li = document.createElement("li");
+    li.className = "file";
+    li.dataset.name = (file.label + " " + file.href).toLowerCase();
+    li.dataset.file = file.label;
+    li.dataset.path = shortPath;
+
+    const icon = document.createElement("span");
+    icon.className = "spicon";
+    icon.innerHTML = ICONS.file;
+
+    const a = document.createElement("a");
+    a.className = "fname";
+    a.href = file.href;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.innerHTML = '<span class="path">' + esc(shortPath) + "</span> " + esc(file.label);
+
+    const btn = document.createElement("button");
+    btn.className = "copy";
+    btn.type = "button";
+    btn.setAttribute("aria-label", "复制 " + file.label + " 的完整链接");
+    btn.innerHTML = ICONS.copy + '<span class="copy-text">复制</span>';
+    btn.addEventListener("click", () => copyText(url, btn, file.label));
+
+    li.append(icon, a, btn);
+    return li;
+}
+
+function renderFolder(node) {
+    const li = document.createElement("li");
+    li.className = "node";
+    const details = document.createElement("details");
+    if (node.open) details.open = true;
+
+    const count = countFiles(node);
+    const summary = document.createElement("summary");
+    summary.innerHTML =
+        '<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+        'stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M9 6l6 6-6 6"/></svg></span>' +
+        '<span class="ficon">' + ICONS.folder + "</span>" +
+        '<span class="lbl">' + esc(node.label) +
+            (node.en ? ' <span class="en">' + esc(node.en) + "</span>" : "") + "</span>" +
+        '<span class="count">' + count + "</span>";
+    details.appendChild(summary);
+
+    const ul = document.createElement("ul");
+    (node.children || []).forEach(c => ul.appendChild(c.href ? renderFile(c) : renderFolder(c)));
+    details.appendChild(ul);
+    li.appendChild(details);
+    li.dataset.name = (node.label + " " + (node.en || "")).toLowerCase();
+    return li;
+}
+
+function renderTree() {
+    const list = $("#treeList");
+    list.innerHTML = "";
+    TREE.forEach(n => list.appendChild(renderFolder(n)));
+    ROOT_FILES.forEach(f => {
+        const li = renderFile(f);
+        li.classList.add("root-file");
+        list.appendChild(li);
+    });
+}
+
+/* ============================================================
+   统计条
+   ============================================================ */
+function renderStats() {
+    const box = $("#stats");
+    STATS[0].value = totalFiles();
+    box.innerHTML = STATS.map(s =>
+        '<span class="stat" data-cat="' + s.cat + '"><span class="dot"></span>' +
+        s.text + " <span class=\"num\">" + s.value + "</span></span>"
+    ).join("");
+}
+
+/* ============================================================
+   复制完整 URL
+   ============================================================ */
+let toastTimer;
+function showToast(msg) {
+    $("#toastText").textContent = msg;
+    const t = $("#toast");
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+function copyText(text, btn, fileLabel) {
+    const ok = () => {
+        if (btn) {
+            btn.classList.add("done");
+            btn.innerHTML = ICONS.check + '<span class="copy-text">已复制</span>';
+            setTimeout(() => {
+                btn.classList.remove("done");
+                btn.innerHTML = ICONS.copy + '<span class="copy-text">复制</span>';
+            }, 1600);
+        }
+        showToast("已复制：" + fileLabel);
+    };
+    const fail = () => showToast("复制失败，请手动复制地址栏");
+
+    if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(ok).catch(() => legacyCopy(text, ok, fail));
+    } else {
+        legacyCopy(text, ok, fail);
+    }
+}
+function legacyCopy(text, ok, fail) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.cssText = "position:fixed;opacity:0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy") ? ok() : fail(); }
+    catch (e) { fail(); }
+    ta.remove();
+}
+
+/* ============================================================
+   展开 / 折叠
+   ============================================================ */
+function setAll(open) { $$("#treeList details").forEach(d => d.open = open); }
+
+/* ============================================================
+   搜索过滤
+   ============================================================ */
+function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+
+/* 在文件名 <a> 内对命中片段加 <mark> */
+function highlightName(fileEl, q) {
+    const a = fileEl.querySelector(".fname");
+    const name = fileEl.dataset.file;
+    const path = fileEl.dataset.path;
+    a.innerHTML =
+        '<span class="path">' + esc(path) + "</span> " +
+        esc(name).replace(new RegExp("(" + escapeRe(q) + ")", "gi"),
+            m => "<mark>" + m + "</mark>");
+}
+
+function applySearch(query) {
+    const q = query.trim().toLowerCase();
+    const list = $("#treeList");
+    $("#searchBox").classList.toggle("has-value", q.length > 0);
+
+    // 还原所有文件名显示
+    $$(".file", list).forEach(f => {
+        const a = f.querySelector(".fname");
+        a.innerHTML =
+            '<span class="path">' + esc(f.dataset.path) + "</span> " + esc(f.dataset.file);
+    });
+
+    if (!q) {
+        $$(".node, .file", list).forEach(el => el.classList.remove("is-hidden"));
+        $("#tree").classList.remove("is-empty");
+        return;
+    }
+
+    // 先全部隐藏
+    $$(".node, .file", list).forEach(el => el.classList.add("is-hidden"));
+
+    let matched = 0;
+
+    const revealAncestors = (el) => {
+        let p = el.parentElement;
+        while (p && p !== list) {
+            if (p.classList.contains("node")) p.classList.remove("is-hidden");
+            p = p.parentElement;
+        }
+    };
+
+    // 命中文件
+    $$(".file", list).forEach(f => {
+        if (f.dataset.name.includes(q)) {
+            matched++;
+            f.classList.remove("is-hidden");
+            revealAncestors(f);
+            highlightName(f, q);
+        }
+    });
+
+    // 命中文件夹（按目录名命中则整组显示）
+    $$(".node", list).forEach(n => {
+        if (n.dataset.name.includes(q)) {
+            n.classList.remove("is-hidden");
+            revealAncestors(n);
+            n.querySelector(":scope > details").open = true;
+            $$(".file", n).forEach(f => f.classList.remove("is-hidden"));
+        }
+    });
+
+    const empty = matched === 0 && !$$(".node:not(.is-hidden)", list).length;
+    $("#tree").classList.toggle("is-empty", empty);
+    $("#emptyText").textContent = "没有匹配 “" + query.trim() + "” 的规则";
+}
+
+/* ============================================================
+   主题
+   ============================================================ */
+const THEME_KEY = "clash-rules-theme";
+function currentTheme() {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved) return saved;
+    return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+function applyTheme(t) {
+    document.documentElement.setAttribute("data-theme", t);
+    $("#themeIcon").innerHTML = t === "dark" ? ICONS.sun : ICONS.moon;
+    $("#themeToggle").setAttribute("aria-label", t === "dark" ? "切换为浅色主题" : "切换为深色主题");
+    localStorage.setItem(THEME_KEY, t);
+}
+
+/* ============================================================
+   初始化
+   ============================================================ */
+function init() {
+    applyTheme(currentTheme());
+    renderTree();
+    renderStats();
+
+    // 事件
+    $("#themeToggle").addEventListener("click", () => {
+        applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    });
+    $("#expandAll").addEventListener("click", () => setAll(true));
+    $("#collapseAll").addEventListener("click", () => setAll(false));
+
+    const input = $("#search");
+    input.addEventListener("input", () => applySearch(input.value));
+    $("#clearSearch").addEventListener("click", () => {
+        input.value = "";
+        applySearch("");
+        input.focus();
+    });
+
+    // 全局：Esc 清除搜索
+    document.addEventListener("keydown", e => {
+        if (e.key === "Escape" && input.value) { input.value = ""; applySearch(""); }
+    });
+}
+
+document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
